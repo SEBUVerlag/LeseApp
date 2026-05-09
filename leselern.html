@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesetraining</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fdf6ee;
+    --card: #fff;
+    --text: #2d2014;
+    --muted: #9c876a;
+    --accent: #e8a020;
+    --btn-bg: #e8a020;
+    --btn-text: #fff;
+    --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    --radius: 20px;
+    --sil1: #c0392b;
+    --sil2: #1a6fb5;
+    --sil3: #2e8b57;
+    --dot-done: #e8a020;
+    --dot-empty: #e0d4c0;
+  }
+
+  body {
+    font-family: 'Andika', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    color: var(--text);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .header h1 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .progress-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--dot-empty);
+    transition: background 0.3s;
+  }
+  .dot.done { background: var(--dot-done); }
+  .dot.current { background: var(--accent); box-shadow: 0 0 0 3px rgba(232,160,32,0.3); }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--sil1), var(--sil2), var(--sil3));
+    opacity: 0.7;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .wort-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+
+  .wort-anzeige {
+    font-size: clamp(3rem, 12vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    min-height: 1.3em;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    transition: opacity 0.25s;
+  }
+
+  .wort-anzeige.fade { opacity: 0; }
+
+  .silbe { display: inline; }
+  .silbe-0 { color: var(--sil1); }
+  .silbe-1 { color: var(--sil2); }
+  .silbe-2 { color: var(--sil3); }
+
+  .emoji-bereich {
+    font-size: 5rem;
+    min-height: 6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s;
+  }
+  .emoji-bereich.versteckt { opacity: 0; pointer-events: none; }
+
+  .counter {
+    font-size: 1rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-top: 0.3rem;
+  }
+
+  .btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.8rem;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: 'Andika', sans-serif;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    padding: 0.75rem 2rem;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+
+  button:active { transform: scale(0.96); }
+
+  .btn-next {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    box-shadow: 0 4px 16px rgba(232,160,32,0.35);
+  }
+
+  .btn-next:hover { box-shadow: 0 6px 22px rgba(232,160,32,0.5); }
+
+  .btn-secondary {
+    background: #f0e8dc;
+    color: var(--muted);
+  }
+
+  .finish-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 2rem 1rem;
+  }
+
+  .finish-screen.visible { display: flex; }
+  .card-inner.hidden { display: none; }
+
+  .stern { font-size: 4rem; }
+
+  .finish-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  .finish-text {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 360px;
+    text-align: center;
+  }
+
+  .finish-punkte {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .legende {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .legende-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .legende-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  @media (max-width: 440px) {
+    .card { padding: 2rem 1.2rem 2rem; }
+    .wort-anzeige { font-size: clamp(2.4rem, 15vw, 3.5rem); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🔤 Lesetraining</h1>
+    <div class="progress-dots" id="dots"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-inner" id="lernbereich">
+      <div class="wort-label" id="wortLabel">Lies das Wort:</div>
+      <div class="wort-anzeige" id="wortAnzeige"></div>
+      <div class="emoji-bereich versteckt" id="emojiBild"></div>
+      <div class="counter" id="counter"></div>
+      <div class="btn-row">
+        <button class="btn-next" id="btnWeiter" onclick="btnKlick()">Bild zeigen 🖼️</button>
+      </div>
+    </div>
+
+    <div class="finish-screen" id="finishScreen">
+      <div class="stern">🌟</div>
+      <div class="finish-title">Super gemacht!</div>
+      <div class="finish-punkte" id="finishPunkte"></div>
+      <div class="finish-text">Du hast alle 15 Wörter gelesen. Das ist toll!</div>
+      <div class="btn-row">
+        <button class="btn-next" onclick="neustart()">Nochmal spielen 🔁</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="legende">
+    <div class="legende-item"><span class="legende-dot" style="background:var(--sil1)"></span>1. Silbe</div>
+    <div class="legende-item"><span class="legende-dot" style="background:var(--sil2)"></span>2. Silbe</div>
+    <div class="legende-item"><span class="legende-dot" style="background:var(--sil3)"></span>3. Silbe</div>
+  </div>
+</div>
+
+<script>
+const ALLE_WOERTER = [
+  { silben: ["Ei"], emoji: "🥚" },
+  { silben: ["Kuh"], emoji: "🐄" },
+  { silben: ["Zug"], emoji: "🚂" },
+  { silben: ["Hut"], emoji: "🎩" },
+  { silben: ["Bus"], emoji: "🚌" },
+  { silben: ["Bär"], emoji: "🐻" },
+  { silben: ["See"], emoji: "🏞️" },
+  { silben: ["Tee"], emoji: "🍵" },
+  { silben: ["Brot"], emoji: "🍞" },
+  { silben: ["Hund"], emoji: "🐶" },
+  { silben: ["Ball"], emoji: "⚽" },
+  { silben: ["Fisch"], emoji: "🐟" },
+  { silben: ["Haus"], emoji: "🏠" },
+  { silben: ["Baum"], emoji: "🌳" },
+  { silben: ["Mond"], emoji: "🌙" },
+  { silben: ["Stern"], emoji: "⭐" },
+  { silben: ["Buch"], emoji: "📚" },
+  { silben: ["Schaf"], emoji: "🐑" },
+  { silben: ["Maus"], emoji: "🐭" },
+  { silben: ["Blatt"], emoji: "🍃" },
+  { silben: ["Au","to"], emoji: "🚗" },
+  { silben: ["Son","ne"], emoji: "☀️" },
+  { silben: ["Blu","me"], emoji: "🌸" },
+  { silben: ["Vo","gel"], emoji: "🐦" },
+  { silben: ["Kat","ze"], emoji: "🐱" },
+  { silben: ["Ha","se"], emoji: "🐰" },
+  { silben: ["Bie","ne"], emoji: "🐝" },
+  { silben: ["Wol","ke"], emoji: "☁️" },
+  { silben: ["Tas","se"], emoji: "☕" },
+  { silben: ["Na","se"], emoji: "👃" },
+  { silben: ["Ho","se"], emoji: "👖" },
+  { silben: ["Va","se"], emoji: "🏺" },
+  { silben: ["Ra","be"], emoji: "🐦‍⬛" },
+  { silben: ["Mü","tze"], emoji: "🧢" },
+  { silben: ["Ker","ze"], emoji: "🕯️" },
+  { silben: ["Wal","de"], emoji: "🌲" },
+  { silben: ["Ap","fel"], emoji: "🍎" },
+  { silben: ["Ti","ger"], emoji: "🐯" },
+  { silben: ["Of","en"], emoji: "🔥" },
+  { silben: ["Ku","gel"], emoji: "🔵" },
+  { silben: ["Gur","ke"], emoji: "🥒" },
+  { silben: ["Tor","te"], emoji: "🎂" },
+  { silben: ["Ga","bel"], emoji: "🍴" },
+  { silben: ["Le","go"], emoji: "🧱" },
+  { silben: ["Pi","lot"], emoji: "🧑‍✈️" },
+  { silben: ["To","ma","te"], emoji: "🍅" },
+  { silben: ["Ba","na","ne"], emoji: "🍌" },
+  { silben: ["E","le","fant"], emoji: "🐘" },
+  { silben: ["Ka","ro","te"], emoji: "🥕" },
+  { silben: ["Li","mo","ne"], emoji: "🍋" },
+  { silben: ["Pa","pa","gei"], emoji: "🦜" },
+  { silben: ["Ka","ro","te"], emoji: "🥕" },
+  { silben: ["Pi","ra","te"], emoji: "🏴‍☠️" },
+  { silben: ["Ro","bo","ter"], emoji: "🤖" },
+  { silben: ["Lo","ko","mo","tiv"], emoji: "🚂" },
+];
+
+const PRO_RUNDE = 15;
+let tagesliste = [];
+let aktuellerIndex = 0;
+let bildPhase = false;
+
+function seededShuffle(arr, seed) {
+  let a = [...arr];
+  let s = seed;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (s * 1664525 + 1013904223) & 0xffffffff;
+    const j = Math.abs(s) % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getSeed() {
+  const d = new Date();
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+
+function erstelleTagesListe() {
+  const shuffled = seededShuffle(ALLE_WOERTER, getSeed());
+  tagesliste = shuffled.slice(0, PRO_RUNDE);
+}
+
+function buildDots() {
+  const c = document.getElementById('dots');
+  c.innerHTML = '';
+  for (let i = 0; i < PRO_RUNDE; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < aktuellerIndex ? ' done' : i === aktuellerIndex ? ' current' : '');
+    c.appendChild(d);
+  }
+}
+
+function zeigeWort(index) {
+  bildPhase = false;
+  const w = tagesliste[index];
+  const anzeige = document.getElementById('wortAnzeige');
+  const emojiBild = document.getElementById('emojiBild');
+  const counter = document.getElementById('counter');
+  const label = document.getElementById('wortLabel');
+  const btn = document.getElementById('btnWeiter');
+
+  anzeige.classList.add('fade');
+  setTimeout(() => {
+    anzeige.innerHTML = w.silben.map((s, i) =>
+      `<span class="silbe silbe-${i}">${s}</span>`
+    ).join('');
+    anzeige.classList.remove('fade');
+  }, 220);
+
+  emojiBild.textContent = '';
+  emojiBild.classList.add('versteckt');
+  label.textContent = 'Lies das Wort:';
+  counter.textContent = `Wort ${index + 1} von ${PRO_RUNDE}`;
+  btn.textContent = 'Bild zeigen 🖼️';
+
+  buildDots();
+}
+
+function zeigeBild() {
+  bildPhase = true;
+  const w = tagesliste[aktuellerIndex];
+  const emojiBild = document.getElementById('emojiBild');
+  const label = document.getElementById('wortLabel');
+  const btn = document.getElementById('btnWeiter');
+
+  emojiBild.textContent = w.emoji;
+  emojiBild.classList.remove('versteckt');
+  label.textContent = 'Stimmt es?';
+  btn.textContent = aktuellerIndex === PRO_RUNDE - 1 ? 'Fertig! 🎉' : 'Weiter ▶';
+}
+
+function btnKlick() {
+  if (!bildPhase) {
+    zeigeBild();
+  } else {
+    aktuellerIndex++;
+    if (aktuellerIndex >= PRO_RUNDE) {
+      zeigeAbschluss();
+    } else {
+      zeigeWort(aktuellerIndex);
+    }
+  }
+}
+
+function naechstesWort() {
+  aktuellerIndex++;
+  if (aktuellerIndex >= PRO_RUNDE) {
+    zeigeAbschluss();
+    return;
+  }
+  zeigeWort(aktuellerIndex);
+}
+
+function zeigeAbschluss() {
+  document.getElementById('lernbereich').classList.add('hidden');
+  document.getElementById('finishScreen').classList.add('visible');
+  document.getElementById('finishPunkte').textContent = `Heute: ${PRO_RUNDE} Wörter gelesen! `;
+
+  const dots = document.getElementById('dots');
+  dots.querySelectorAll('.dot').forEach(d => { d.className = 'dot done'; });
+}
+
+function neustart() {
+  aktuellerIndex = 0;
+  bildPhase = false;
+  erstelleTagesListe();
+  document.getElementById('finishScreen').classList.remove('visible');
+  document.getElementById('lernbereich').classList.remove('hidden');
+  zeigeWort(0);
+}
+
+erstelleTagesListe();
+zeigeWort(0);
+</script>
+</body>
+</html>
